@@ -26,11 +26,20 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.2'
-
-      - name: Extract project
+          
+      - name: Find and extract project ZIP
         run: |
-          unzip -q player-hitbox-visualizer-26.4.zip -d workspace
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
 
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No ZIP file found!"
+            ls -la
+            exit 1
+          fi
+
+          echo "Found ZIP: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d workspace
+          
       - name: Build mod
         run: |
           cd workspace/player-hitbox-visualizer
